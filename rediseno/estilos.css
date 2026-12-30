@@ -64,3 +64,22 @@ html{overflow-x:clip}
 @keyframes ld-bar{0%{clip-path:inset(0 100% 0 0 round 4px)}50%{clip-path:inset(0 0 0 0 round 4px)}100%{clip-path:inset(0 0 0 100% round 4px)}}
 @media(prefers-reduced-motion:reduce){.spinner .loader,.spinner .loader::after{animation:none!important}}
 .spinner .loader{mix-blend-mode:multiply;filter:brightness(1.04)}
+/* Carrusel v3: el texto nunca queda tapado */
+.hero{display:grid;height:auto;background:#0d2257;touch-action:pan-y}.hero::before,.slide::after{content:none}
+.slide{position:relative;inset:auto;grid-area:1/1;display:grid;min-height:clamp(480px,44vw,620px);min-width:0}
+.bg{inset:0}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08163df2 0%,#0d2257cc 45%,#0d225726 100%)}
+.copy{height:auto;padding:56px 0 84px;color:#fff;min-width:0}.copy :is(h1,h2){color:#fff;font-weight:500;line-height:1.1;text-wrap:balance}.copy h2::before{content:none}
+.copy .cta{display:flex;flex-wrap:wrap;gap:12px}.hero .btn{background:#fff;color:#0d2257;border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:#fff8}
+.arrow{top:auto;bottom:20px;translate:none;background:#ffffff26;border:1px solid #fff6;width:44px;height:44px}.prev{left:auto;right:76px}.next{right:22px}
+.dots button{background:#fff7}.dots button[aria-current]{background:#fff}
+@media(max-width:760px){
+ .slide{display:flex;flex-direction:column;min-height:0}.slide::after{content:none}
+ .bg{position:relative;width:100%;aspect-ratio:16/10;max-height:60vh;flex:none}
+ .copy{width:100%;padding:28px 20px 60px;justify-content:flex-start}
+ .copy :is(h1,h2){font-size:clamp(1.65rem,8vw,2.4rem)}.copy p{font-size:1rem;margin:14px 0 22px}
+ .copy .cta{width:100%;flex-direction:column}.copy .btn{width:100%;text-align:center}
+ .arrow{display:none}.dots{bottom:22px}
+ .about::after{content:none}.about .text{padding:36px 20px}
+}
+@media(max-width:400px){.quick,.gal{grid-template-columns:minmax(0,1fr)}.brand img{width:150px}}

@@ -84,3 +84,15 @@
   addEventListener('load', () => setTimeout(hide, 500));
   setTimeout(hide, 4000);
 })();
+
+// Deslizar el carrusel con el dedo
+(() => {
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+  let x = null;
+  hero.addEventListener('touchstart', (e) => x = e.touches[0].clientX, { passive: true });
+  hero.addEventListener('touchend', (e) => {
+    const d = e.changedTouches[0].clientX - x;
+    if (Math.abs(d) > 50) hero.querySelector(d < 0 ? '.next' : '.prev').click();
+  }, { passive: true });
+})();
