@@ -1,0 +1,232 @@
+( () => {
+    'use strict'
+
+    /** Evaluar uri de link en el menú clickeado
+     * 
+     * @param {*} e 
+    */
+    const evalDataset = (e) => {
+        const link = e.target
+        if( Reflect.has(link.dataset, 'uri') ){
+            const letterLink = link.dataset.uri.split('#')
+            if( letterLink.length > 1 ) {
+                if( letterLink[1].trim() == 'home' || letterLink[1].trim() == 'inicio' 
+                    || letterLink[1].trim().toUpperCase() == 'HOME' || letterLink[1].trim().toUpperCase() == 'INICIO' ) {
+                        localStorage.setItem('inlink', 'home')
+                }
+                if( letterLink[1].trim() == 'team' || letterLink[1].trim() == 'about' 
+                    || letterLink[1].trim().toUpperCase() == 'TEAM' || letterLink[1].trim().toUpperCase() == 'ABOUT' ) {
+                        localStorage.setItem('inlink', 'team')
+                }
+                location.href = letterLink[0]+'/index.php'
+            }
+            else location.href = letterLink[0]
+        }
+    }
+    /** Agregamos la clase aal elemntos seleccionado que no haya sido activado
+     * 
+     * @param {Element} pqOverlayScreen : Div contenedor de todos los menús
+     * @param {Array} subMenus : Listado de submenús existentes
+     * @param {Element} itemLink : Link seleccionado
+     * @param {Element} ulModMenu : Lista de menú principal
+     * @param {Number} thisItem : Bandera validadora para saber si se remueven las clases active
+     * de todos los link del menú principal
+    */
+    const addActiveClass = (pqOverlayScreen, subMenus, itemLink, ulModMenu, thisItem = 0 ) => {
+        if( thisItem == 0 ) delActiveClass(pqOverlayScreen)
+        subMenus.forEach( list => {
+            console.info( list );
+            if( list.classList.contains('show') ) {
+                itemLink.classList.add('active')
+                ulModMenu.classList.add('mod-menu-show')
+                pqOverlayScreen.classList.add('show_submenu')
+            }
+        });
+    }
+    /**
+     * 
+     * @param {Elelment} pqOverlayScreen : Div contenedor de todos los menús
+    */
+    const delActiveClass = (pqOverlayScreen) => {
+        const listParentItem = pqOverlayScreen.querySelectorAll('.mod-menu li')
+        listParentItem.forEach( child => child.classList.remove('active') );
+    }
+
+    /** Fución para mostrar submenú
+     * 
+     * @param {Event} e : Evento del documento
+    */
+    const showSubMenu = (e) => {
+        const link = e.target
+        let item = link
+        e.preventDefault()
+        if( link.tagName == 'A' ) item = link.parentElement
+        const ulModMenu = item.parentElement
+        const pqOverlayScreen = ulModMenu.parentElement
+        if( !ulModMenu.classList.contains('view_submenu') ) delActiveClass(pqOverlayScreen)
+
+        if( Reflect.has(item.dataset, 'itemid') ) {
+            const subMenus = pqOverlayScreen.querySelectorAll('.menu__sub__item')
+            const ulModMenu = item.parentElement
+            if( item.classList.contains('active') ) {
+                addActiveClass(pqOverlayScreen, subMenus, item, ulModMenu, 1);
+                return;
+            }
+            pqOverlayScreen.classList.remove('show_submenu')
+            const itemId = item.dataset.itemid
+            ulModMenu.classList.remove('mod-menu-show')
+            
+            subMenus.forEach( list => {
+                if( Reflect.has(list.dataset, 'parentid') ) {
+                    if( list.dataset.parentid == itemId ) {
+                        list.classList.toggle('show')
+                        list.classList.remove('hide')
+                    }
+                    else {
+                        list.classList.remove('show')
+                        list.classList.toggle('hide')
+                    }
+                }
+            });
+
+            addActiveClass(pqOverlayScreen, subMenus, item, ulModMenu)
+        }
+    }
+
+    /** Obtener url actual para compartir
+     * 
+    */
+    const getlink = () => {
+        const aux = document.createElement("input");
+        aux.value = location.origin
+        document.body.appendChild(aux);
+        aux.select();
+        document.execCommand("copy");
+        document.body.removeChild(aux);
+        Swal.fire({
+            position: 'top',
+            icon: 'success',
+            title: 'URL copiada al portapapeles',
+            showConfirmButton: false,
+            timer: 2500
+        });
+    };
+
+    // load
+    // DOMContentLoaded
+    window.addEventListener('DOMContentLoaded', (event) => {
+        const uriPath = location.pathname.split('/')
+        const filterPath = uriPath.filter( element => element != '' );
+        if( filterPath.length >= 3 ) {
+            const contentArtitles = document.querySelectorAll(`.articlescategory_pq`)
+            contentArtitles.forEach( ulCategory => {ulCategory.innerHTML = ``; ulCategory.classList.add(`no_artitles`)});
+        }
+        if( document.querySelector(`.com-content-categories.categories-list`) ) {
+            const categoriesList = document.querySelector(`.com-content-categories.categories-list`)
+            categoriesList.innerHTML = ``
+        }
+
+        const headerContent = document.querySelector(`#headerContent`)
+        if( headerContent.querySelector(`.pqoverlay`) ) {
+            const inputCheck = headerContent.querySelector('.pqoverlay  #checkMenu')
+            const pqOverlayScreen = headerContent.querySelector('.pqoverlay  #pqOverlayScreen')
+            inputCheck.addEventListener('click', () => {
+                if( pqOverlayScreen.classList.contains('show') ) pqOverlayScreen.classList.replace(`show`, `hide`)
+                else if( pqOverlayScreen.classList.contains('hide') ) pqOverlayScreen.classList.replace(`hide`, `show`)
+                else pqOverlayScreen.classList.toggle(`show`)
+
+
+                const ulModMenu = pqOverlayScreen.querySelector('.mod-menu')
+                const menuSub = pqOverlayScreen.querySelectorAll('.mod-menu__sub')
+                if( ulModMenu.classList.contains('view_submenu') ) {
+                    pqOverlayScreen.classList.add(`show_submenu`) // Mostramos clase de submenú
+                    ulModMenu.classList.add('mod-menu-show')
+                    menuSub[0].classList.add('show')
+                }
+                else { // Flujo normal del menú
+                    pqOverlayScreen.classList.remove(`show_submenu`) // Eliminamos clase de submenú
+                    
+                    // Eliminamos clase Activa
+                    delActiveClass(pqOverlayScreen)
+                    
+                    ulModMenu.classList.remove('mod-menu-show')
+                    if( menuSub.length > 0 ) { menuSub.forEach( list => list.classList.remove('show')); }
+                }
+                document.body.classList.toggle(`no_scroll`)
+
+
+            })
+            /*
+            setTimeout(() => {
+                if( sessionStorage.getItem('uris') && sessionStorage.getItem('urisTitle') ) {
+                    const urisData = JSON.parse(sessionStorage.getItem('uris'));
+                    const uriExist = urisData.filter( uri => uri.trim() != '' );
+                    const urisTitleData = JSON.parse(sessionStorage.getItem('urisTitle'));
+                    const uriTitleExist = urisTitleData.filter( title => title.trim() != '' );
+
+                    const list = pqOverlayScreen.querySelector('ul')
+                    uriExist.forEach( (uri, index) => {
+                        const item = document.createElement('li')
+                        item.classList.add(`nav-item`)
+                            const itemLink= document.createElement('button')
+                            // itemLink.href = uri
+                            itemLink.addEventListener('click', evalDataset)
+                            itemLink.setAttribute('data-uri', uri)
+                            itemLink.setAttribute(`aria-current`, `page`)
+                            itemLink.textContent = uriTitleExist[index]
+                            item.appendChild(itemLink)
+                        list.appendChild(item)
+                    }); 
+                    pqOverlayScreen.appendChild(list)
+                }
+            }, 200);
+            */
+
+            setTimeout(() => { // Reacomadamos menú con sus niveles respectivos
+                // const to_pqoverlay = document.querySelector('#to_pqoverlay')
+                const modMenu = pqOverlayScreen.querySelector('.mod-menu')
+                const itemsPrincipalMenu = modMenu.querySelectorAll('li')
+                itemsPrincipalMenu.forEach( item => {
+                    if( item.childElementCount > 1 ) {
+                        item.querySelector('a').href = '#'
+                        item.addEventListener('click', showSubMenu)
+                    }
+                });
+                const lineIcon = document.createElement('div')
+                lineIcon.classList.add('line__spacer')
+                    const iconSapcer = document.createElement('img')
+                    iconSapcer.src = `${location.href}images/icon_menu.svg`
+                    iconSapcer.alt = 'Spacer menú'
+                    lineIcon.appendChild(iconSapcer)
+                    const line = document.createElement('div')
+                    line.classList.add('line')
+                    lineIcon.appendChild(line)
+                pqOverlayScreen.appendChild(lineIcon)
+
+                const subMenus = pqOverlayScreen.querySelectorAll('.mod-menu__sub')
+                subMenus.forEach(list => {
+                    list.classList.replace('list-unstyled', 'menu__sub__item')
+                    const listSubmenu = list.cloneNode(true);
+                    pqOverlayScreen.appendChild(listSubmenu)
+                    const parentList = list.parentElement
+                    parentList.removeChild(list)
+                });
+                
+            }, 200);
+
+        }
+
+        if( document.querySelector('footer') ) {
+            const footerContent = document.querySelector('footer')
+            if( footerContent.querySelector('#btnShareFooter') ) {
+                const btnShareFooter = footerContent.querySelector('#btnShareFooter')
+                btnShareFooter.addEventListener( 'click', getlink)
+            }
+        }
+    })
+    window.addEventListener('scroll', (e) => {
+        if( window.scrollY > 100 ) { document.querySelector('.container-header').classList.add('scrolling') }
+        if( window.scrollY < 100 ) { document.querySelector('.container-header').classList.remove('scrolling') }
+    })
+
+})()

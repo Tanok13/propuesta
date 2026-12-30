@@ -1,0 +1,102 @@
+(()=>{
+
+    /**
+     * @author Osgual Velazquez
+     * @date 08/08/2023
+     */
+
+
+    /**
+     **Funcion encargada de ejecutar una peticion al servidor
+     * @param {string} url direccion 
+     * @param {string} method tipo de metodo post o get
+     * @param {object} formData objeto FormData que contiene los parametros a enviar
+     * @returns json que contiene la respuesta del serividor
+    */
+     const asyncData = async (url, method, formData) => {
+        let options = [];
+        if(method == "GET"){
+            options = {method: "GET"};
+        }else {
+            options = { method: "POST", body: formData };
+        } 
+        const response = await fetch(url, options)
+        return await response.json();
+    } 
+
+
+    /**
+     * Obtener todos los servicios a mostrar en el home
+     */
+    const getServices = () => { 
+        
+        const contentItems = document.querySelector(`#contentServices`); 
+        let frmData = new FormData();
+        frmData.append('method', "getImportantServices")
+        asyncData(`modules/mod_services/tmpl/model/Services.php`, `POST`, frmData)
+        .then((result) => {
+            if(result.status){
+                let path = window.location.origin;
+                let items = ``;
+                
+                result.data.forEach((element, index) => {
+                    
+                    items += ` 
+                    <div class="item flex"> 
+                        <div class="item-image">
+                            <a href="${path}/index.php/home/servicios">
+                                <img src="${path}/images/services/${element.imageService}" alt="">
+                            </a>
+                        </div>
+                        <div class="item-title">
+                            <a href="${path}/index.php/home/servicios">
+                                ${element.nameService}
+                            </a>
+                        </div>
+                        <div class="item-subtitle">
+                            ${element.nameCategory}
+                        </div>
+                        <div class="item-button-modal">
+                            <button id="btnModalServicesFrm_${index+1}" data-idservice="${element.idService}" data-idCategory="${element.idCategory}" 
+                            data-title="${element.nameService}" class="btnFormService${index + 1}" data-numModal="${index+1}"  
+                            data-bs-toggle="modal" data-bs-target="#modalCustomFormContact">+</button>
+                        </div> 
+                    </div> 
+                    `; 
+                }); 
+                contentItems.innerHTML = items; 
+            }else{
+                console.error(result.data)
+            }
+        }).catch((err) => {
+            console.error(err)
+        });
+    }
+
+
+    /**
+     * *Funcion que solo permite escribir numeros e un input text
+     * @param {Event} e evento change
+     * @returns keys validos
+     */
+    const validateTel = (e) => {
+        let key = e.charCode;
+        return key >= 48 && key <= 57;
+    }
+
+    //window.addEventListener()
+    window.addEventListener('keypress', (e) => {
+        const idElement = e.target.id;
+        if(idElement == "phone_wa"){
+            if (!validateTel(e)){
+                e.preventDefault();
+            }
+        }
+
+        
+    });
+
+    getServices();
+
+ 
+})()
